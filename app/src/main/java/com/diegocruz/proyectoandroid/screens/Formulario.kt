@@ -4,6 +4,7 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -56,7 +57,8 @@ fun Formulario() {
     var passVisible by remember { mutableStateOf(false) }
 
     //patron para el correo electronico
-    val emailRegex = Regex("[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]\\.[a-zA-Z]{2,}")
+
+    val emailRegex = Regex("[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}")
 
     //se obtiene el contexto actual necesario para construir la base de datos actual y mostrar los toast
     val context = LocalContext.current
@@ -247,6 +249,7 @@ fun Formulario() {
                         }
                     }
                 },
+                modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF2196F3),
                     contentColor = Color.White
@@ -258,6 +261,7 @@ fun Formulario() {
             Button(onClick = {
                 Toast.makeText(context, "Ir a resultados", Toast.LENGTH_SHORT).show()
             },
+                modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF2196F3),
                     contentColor = Color.White
