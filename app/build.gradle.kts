@@ -43,6 +43,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.ui.graphics)
     //ksp
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.ktx)
