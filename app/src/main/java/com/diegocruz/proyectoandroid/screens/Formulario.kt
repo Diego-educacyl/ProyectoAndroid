@@ -1,10 +1,26 @@
 package com.diegocruz.proyectoandroid.screens
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -14,9 +30,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.room.Room
@@ -27,13 +45,16 @@ import com.diegocruz.proyectoandroid.localdb.UsuariosData
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Formulario(){
+fun Formulario() {
 
+    //remember estado generico del compose, guarda un string y funciona con TextField
     var nombre by remember { mutableStateOf("") }
     var apellidos by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var incorporacion by remember { mutableStateOf("") }
-    var contrasena by remember { mutableStateOf("") }
+    //Maneja textFieldState, manejo avanzado de texto, formularios complejos, devuleve un objeto
+    var contrasena = rememberTextFieldState()
+    var passVisible by remember { mutableStateOf(false) }
 
     //patron para el correo electronico
     val emailRegex = Regex("[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]\\.[a-zA-Z]{2,}")
@@ -43,7 +64,7 @@ fun Formulario(){
 
     //se crea una instancia de la base de datos local, indicando el contexto, la clase abstracta base de datos
     // y el nombre del archivo permitiendo consultas en el hilo principal
-    val db = Room.databaseBuilder( context, AppDB::class.java, Estructura.DB.NAME)
+    val db = Room.databaseBuilder(context, AppDB::class.java, Estructura.DB.NAME)
         .allowMainThreadQueries().build()
 
     //obtencion del DAO, es decir, la interfaz para realizar operaciones CRUD sobre la tabla y la estructura
@@ -58,33 +79,193 @@ fun Formulario(){
     Scaffold(
         topBar = {
             TopAppBar(
-                modifier = Modifier.height(50.dp),
-
+                modifier = Modifier.height(80.dp),
                 title = { Text("Registrar un usuario", fontSize = 20.sp) },
                 colors = topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
+                    containerColor = Color(0xFF3F51B5),
                     titleContentColor = Color.White
                 )
-
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Spacer(modifier = Modifier.height(20.dp))
+            OutlinedTextField(
+                value = nombre,
+                onValueChange = {
+                    if (it.length < 40) {
+                        nombre = it
+                    }
+                },
+                label = { Text("Nombre del usuario") },
+                modifier = Modifier.width(300.dp)
             )
 
+            Spacer(modifier = Modifier.height(20.dp))
+
+            OutlinedTextField(
+                value = apellidos,
+                onValueChange = {
+                    if (it.length < 50) {
+                        apellidos = it
+                    }
+                },
+                label = { Text("Apellidos del usuario") },
+                modifier = Modifier.width(300.dp)
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            OutlinedTextField(
+                value = email,
+                onValueChange = {
+                    if (it.length < 50) {
+                        email = it
+                    }
+                },
+                label = { Text("Email del usuario") },
+                modifier = Modifier.width(300.dp)
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            OutlinedSecureTextField(
+                state = contrasena,
+                label = { Text("Contraseña") },
+                modifier = Modifier.width(300.dp),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                //trailingICon indica que se muestra un icono interactivo
+                trailingIcon = {
+                    IconButton(onClick = { passVisible = !passVisible }) {
+                        Icon(
+                            imageVector = if (passVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                            contentDescription = if (passVisible) "Ocultar contraseña" else "Mostrar contraseña"
+                        )
+                    }
+                },
+                textObfuscationMode = if (passVisible) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped
+            )
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            OutlinedTextField(
+                value = incorporacion,
+                onValueChange = {
+                    if (it.length < 50) {
+                        incorporacion = it
+                    }
+                },
+                label = { Text("Fecha de incorporacion") },
+                modifier = Modifier.width(300.dp)
+            )
+
+            Spacer(modifier = Modifier.height(40.dp))
+
+            Button(
+                onClick = {
+                    usuarioem = usuarioD.getUnUser(email) //se obtiene el usuario con el email
+
+                    //validaciones basicas
+                    when {
+                        nombre.isBlank() -> {
+                            Toast.makeText(
+                                context,
+                                "El nombre no puede estar vacio",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        apellidos.isBlank() -> {
+                            Toast.makeText(
+                                context,
+                                "Los apellidos no pueden estar vacios",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        email.isBlank() -> {
+                            Toast.makeText(
+                                context,
+                                "El email no puede estar vacio",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                        //email concuerdad con la reglas de emailRegex
+                        !email.matches(emailRegex) -> {
+                            Toast.makeText(
+                                context,
+                                "El email no es valido",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        contrasena.text.length < 8 -> {
+                            Toast.makeText(
+                                context,
+                                "La contraseña debe tener al menos 8 caracteres",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        incorporacion.isBlank() -> {
+                            Toast.makeText(
+                                context,
+                                "La fecha de incorporacion no puede estar vacia",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        usuarioem != null -> {
+                            Toast.makeText(
+                                context,
+                                "El email ya esta registrado",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+                        else -> {
+                            //Almacena los datos en la base de datos Room
+                            //se crea una instancia usr del objeto UsuariosData con los datos ingresados por el usuario
+                            val usr = UsuariosData(
+                                nombreUsuario = nombre,
+                                apellidosUsuario = apellidos,
+                                incorporacionUsuario = incorporacion,
+                                email = email
+                            )
+                            //esta llamando a la funcion nuevo usuario del objeto usuarioD, recordemos que usuarioD,
+                            // tiene las funciones que estan en la interface usuarioDao o el DAO y le pasa el objeto usr con todos los datos
+                            usuarioD.nuevoUsuario(usr)
+
+                            //db.usuarioDao().nuevoUsuario(usr) //Alternativa pasa directamente a la interface
+                            Toast.makeText(
+                                context,
+                                "Usuario registrado correctamente",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF2196F3),
+                    contentColor = Color.White
+                )
+            ) {
+                Text("Registrar")
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Button(onClick = {
+                Toast.makeText(context, "Ir a resultados", Toast.LENGTH_SHORT).show()
+            },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF2196F3),
+                    contentColor = Color.White
+                )
+                ) {
+                Text("Ir a resultados")
+            }
         }
-
-    ){innerPadding ->
-        Column(
-            modifier = Modifier.padding(innerPadding)
-
-        ){}
-
-}
-
-
-
-
-
-
-
-
-
-
+    }
 }
