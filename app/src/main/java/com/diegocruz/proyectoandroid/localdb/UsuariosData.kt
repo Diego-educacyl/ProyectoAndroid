@@ -2,6 +2,7 @@ package com.diegocruz.proyectoandroid.localdb
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
@@ -38,4 +39,34 @@ data class UsuariosData(
 
     @ColumnInfo(name = Estructura.Usuario.EMAIL)
     val email: String
+)
+
+//*****Luego de poner en estructura la tabla, ponemos la entity y la data class
+//se aclara las reglas de la tabla
+@Entity( // Marca la clase como una entidad que corresponde a una tabla en la BD, accediendo por el
+// nombre. Además, se crea la clave foránea con foreignKeys.
+    tableName = Estructura.Sesion.TABLE_NAME,
+    foreignKeys = [ForeignKey(
+        entity = UsuariosData::class,// Crea una relación entre esta tabla y otra llamada UsuarioData,
+        // es decir, la clave foránea viene de la entidad (tabla) UsuarioData.
+        parentColumns = [Estructura.Usuario.IDUSUARIO],// Define el campo de la tabla padre (UsuarioData) que será referenciado.
+        childColumns = [Estructura.Sesion.IDUSUARIO],// Define el campo de esta entidad que contendrá la clave (clave foránea).
+        onDelete = ForeignKey.CASCADE// Si se elimina un usuario en la tabla UsuarioData,
+    // todas las sesiones relacionadas en la tabla de sesiones también se eliminarán automáticamente (borrado en cascada).
+    )]
+)
+
+//se crea la clase de datos con el nombre el archivo actual
+data class SesionData(
+    @PrimaryKey(autoGenerate = true)
+    @ColumnInfo(name = Estructura.Sesion.IDSESION)
+    val idSesion: Int = 0,
+    // Clave primaria autogenerada automáticamente, generando valores únicos incrementales.
+    // El indicar que toma el valor 0 permite que cuando se cree un objeto,
+    // no sea necesario asignar manualmente un valor.
+    @ColumnInfo(name = Estructura.Sesion.IDUSUARIO)
+    val idUsuario: Int,
+    // Clave foránea hacia UsuariosData.idUsuario
+    @ColumnInfo(name = Estructura.Sesion.FECHA_INICIO)
+    val fechaInicio: String
 )

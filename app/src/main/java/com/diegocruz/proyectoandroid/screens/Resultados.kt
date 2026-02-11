@@ -26,13 +26,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
 import com.diegocruz.proyectoandroid.localdb.AppDB
 import com.diegocruz.proyectoandroid.localdb.Estructura
 import com.diegocruz.proyectoandroid.localdb.UsuariosData
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Resultados() {
+fun Resultados(navController: NavHostController) {
 
     val context = LocalContext.current
 

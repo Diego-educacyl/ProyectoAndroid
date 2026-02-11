@@ -2,7 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.kotlin.android) //
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.google.gms.google.services)
 }
 
 android {
@@ -44,6 +45,10 @@ android {
 
 dependencies {
     implementation(libs.androidx.ui.graphics)
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.firebase.firestore)
+    implementation("com.google.firebase:firebase-firestore:26.0.2")
+
     //ksp
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.ktx)

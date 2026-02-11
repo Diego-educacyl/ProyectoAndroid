@@ -1,6 +1,9 @@
 package com.diegocruz.proyectoandroid.navigation
 
-sealed class AppScreens {
+sealed class AppScreens (val route: String){
 
+    object Inicio: AppScreens("inicio")
+    object Formulario: AppScreens("formulario")
+    object Resultados: AppScreens("resultados")
 
 }

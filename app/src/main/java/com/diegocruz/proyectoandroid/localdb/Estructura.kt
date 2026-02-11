@@ -22,4 +22,12 @@ class Estructura {
         const val INCORPORACION = "incorporacionUsuario"
         const val EMAIL = "email"
     }
+//Tabla 2: Sesion
+    //luego de realizar la conexion a firebase y de actualizar el formulario, se creara la tabla de sesiones
+    object Sesion{
+        const val TABLE_NAME = "SESIONES"
+        const val IDSESION = "idSesion"
+        const val IDUSUARIO = "idUsuario"
+        const val FECHA_INICIO = "fechaInicio"
+    }
 }

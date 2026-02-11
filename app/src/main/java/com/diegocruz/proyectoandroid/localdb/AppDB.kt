@@ -12,7 +12,13 @@ import androidx.room.RoomDatabase
     //que representa una tabla en room
     //se pone la version que debe cambiar cada vez qeu se hacen cambio en la DB
     //exportSchema, indica que la estructura de datos se exportara a un archivo para mantener un historial de esquem
-    entities = [UsuariosData::class], version = 1, exportSchema = true
+    //***se modifica luego de la creacion de la sessionDAo >> adicionado la clase sesiondata
+    entities = [UsuariosData::class, SesionData::class], version = 1, exportSchema = true
+    // Especifica que la base de datos contiene una tabla representada por la entidad UsuariosData.
+    // Si tenemos más tablas en la base de datos, se ponen a continuación separadas por comas.
+    // Establece la versión actual de la base de datos, necesaria para el manejo de migraciones y cambios.
+    // Ir incrementando a medida que se va modificando para notificar y adaptar los cambios.
+    // Indica que la estructura de la base de datos se exportará a un archivo para mantener un historial de esquemas.
 )
 
 //AppDB hereda de RoomDatabase, que es una clase base para la bases de datos de room
@@ -22,5 +28,16 @@ abstract class AppDB : RoomDatabase(){
     //que implementa las operaciones definidas en dao
 
     abstract fun usuarioDao(): UsuarioDao
+    // Métdo abstracto usuariosDao() para proporcionar
+    // instancias de acceso a las operaciones definidas en la interfaz UsuarioDao.
+    // Room genera la implementación automáticamente. Implementar este
+    // métdo para proporcionar la instancia funcional de acceso a los datos.
 
+    abstract fun sesionDao(): SesionDao
+    // ***** Métdo abstracto sesionDao() para proporcionar instancias de acceso a las operaciones definidas
+    // en la interfaz SesionDao. Room genera la implementación automáticamente.
+    // Implementar este métdo para proporcionar la instancia funcional de acceso a los datos.
 }
+
+
+

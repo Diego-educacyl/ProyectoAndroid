@@ -4,9 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.runtime.Composable
-import com.diegocruz.proyectoandroid.screens.Formulario
-import com.diegocruz.proyectoandroid.screens.Inicio
 import com.diegocruz.proyectoandroid.screens.Resultados
 
 class MainActivity : ComponentActivity() {
@@ -16,7 +13,7 @@ class MainActivity : ComponentActivity() {
         setContent {
         //Inicio()
         // Formulario()
-         Resultados()
+         Resultados(navController)
         }
     }
 }

@@ -37,15 +37,17 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
 import androidx.room.Room
 import com.diegocruz.proyectoandroid.localdb.Estructura
 import com.diegocruz.proyectoandroid.localdb.AppDB
 import com.diegocruz.proyectoandroid.localdb.UsuarioDao
 import com.diegocruz.proyectoandroid.localdb.UsuariosData
+import com.google.firebase.firestore.FirebaseFirestore
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun Formulario() {
+fun Formulario(navController: NavHostController) {
 
     //remember estado generico del compose, guarda un string y funciona con TextField
     var nombre by remember { mutableStateOf("") }
@@ -76,6 +78,14 @@ fun Formulario() {
     val usuarioD: UsuarioDao = db.usuarioDao()
     //usuarioem almacenara el email para luego constatar que es unico
     var usuarioem: UsuariosData?
+
+    //******una vez hecha la conexion con firebase
+    //se crea un instacia de acceso a la base de datos Firestore.devuelve  una instancia del cliente de Firestore asocidada con la aplicacion.
+    //al guardas en dbfire, se puede utilizar operaciones coomo acceder a colecciones, cocumentos, insert o consultar datos.
+
+    val dbfire = FirebaseFirestore.getInstance()
+
+
 
     Scaffold(
         topBar = {
@@ -239,6 +249,29 @@ fun Formulario() {
                             //esta llamando a la funcion nuevo usuario del objeto usuarioD, recordemos que usuarioD,
                             // tiene las funciones que estan en la interface usuarioDao o el DAO y le pasa el objeto usr con todos los datos
                             usuarioD.nuevoUsuario(usr)
+
+                            //*****esta parte se anexa>>>Firebase: se crea un mapa de String con los pares clave-valor,
+                            // cada par representan un campo y el valor que toma para ese usuario
+                            val data = mapOf(
+                                "nombre" to nombre,
+                                "apellidos" to apellidos,
+                                "incorporacion" to incorporacion,
+                                "email" to email,
+                                "password" to contrasena.text
+                            )
+                            //**** se accede a la coleccion Usuarios y se selecciona un documento identificado por el email, que sera el docuemnto donde se va a guardar
+                            //los datos y que sera el identificador (email). si no exite un docuemnto con ese mismo nombre (email), se crea uno nuevo dentro de ususarios y si ya existe
+                            //y se cobre escribe la informacion
+                            dbfire.collection("Usuarios").document(email)
+                                .set(data) //guarda el mapa de datos(los campos y valores) en el documento usuario. para eliminar .delete()
+                                .addOnSuccessListener {//Gestiona el resultado de la  operacion realizada utilizando el addOnSuccessLsitener
+                                    //para cuando se ha realizado correctamente o addOnFailureListener para cuando falla
+                                    println("datos guardados correctamente");
+                                }
+                                .addOnFailureListener {
+                                    println("error al guardar los datos ");
+                                }
+
 
                             //db.usuarioDao().nuevoUsuario(usr) //Alternativa pasa directamente a la interface
                             Toast.makeText(
