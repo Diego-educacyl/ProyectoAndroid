@@ -174,7 +174,7 @@ fun Inicio(navController: NavHostController) {
                                             //como route se pone que se dirija a formulario por el momento
                                             //llamammos el manejador de pantalla AppScreens ,
                                             // luiego la pantala a la que nos vamos a dirigir y finament la palabra route
-                                            navController.navigate(route = AppScreens.Formulario.route)
+                                            navController.navigate(route = AppScreens.MiPerfil.route)
                                             Toast.makeText(
                                                 context,
                                                 "Sesion iniciada",
@@ -218,6 +218,20 @@ fun Inicio(navController: NavHostController) {
             ) {
                 Text(text = "Iniciar sesion")
             }
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Button(onClick = {
+                navController.navigate(route = AppScreens.Formulario.route)
+            },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF2196F3),
+                    contentColor = Color.White
+                )
+            ){
+                Text(text = "Registrarse")
+            }
+
         }
     }
 }

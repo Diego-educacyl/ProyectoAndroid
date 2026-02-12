@@ -38,7 +38,10 @@ data class UsuariosData(
     val incorporacionUsuario: String,
 
     @ColumnInfo(name = Estructura.Usuario.EMAIL)
-    val email: String
+    val email: String,
+
+    @ColumnInfo(name = Estructura.Usuario.GENERO)
+    val genero: String
 )
 
 //*****Luego de poner en estructura la tabla, ponemos la entity y la data class

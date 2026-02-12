@@ -11,20 +11,24 @@ class Estructura {
     }
 
 
-//Tabla 1: Usuario
+    //Tabla 1: Usuario
     object Usuario {
         //NOMBRE DE LA TABLA
         const val TABLE_NAME = "USUARIOS"
+
         //nombre atributos
         const val IDUSUARIO = "idUsuario"
         const val NOMBRE = "nombreUsuario"
         const val APELLIDOS = "apellidosUsuario"
         const val INCORPORACION = "incorporacionUsuario"
         const val EMAIL = "email"
+
+        const val GENERO = "genero"
     }
-//Tabla 2: Sesion
+
+    //Tabla 2: Sesion
     //luego de realizar la conexion a firebase y de actualizar el formulario, se creara la tabla de sesiones
-    object Sesion{
+    object Sesion {
         const val TABLE_NAME = "SESIONES"
         const val IDSESION = "idSesion"
         const val IDUSUARIO = "idUsuario"

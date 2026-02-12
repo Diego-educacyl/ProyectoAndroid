@@ -3,6 +3,7 @@ package com.diegocruz.proyectoandroid.localdb
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Update
 
 //creacion del acceso a la base de datos
 //en esta interface definimos los querys que nos permiten
@@ -33,4 +34,9 @@ interface UsuarioDao {
     //el uso de ? hace que compruebe si el resultado es null antes de usarlo
     @Query("SELECT * FROM ${Estructura.Usuario.TABLE_NAME} WHERE ${Estructura.Usuario.IDUSUARIO} = :idUsuario")
     fun getUser(idUsuario: Int): UsuariosData?
+
+    @Update
+    fun actualizarUsuario(usuarioData: UsuariosData)
+
+
 }

@@ -1,5 +1,10 @@
 package com.diegocruz.proyectoandroid.localdb
 
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.room.Database
 import androidx.room.RoomDatabase
 
@@ -13,7 +18,7 @@ import androidx.room.RoomDatabase
     //se pone la version que debe cambiar cada vez qeu se hacen cambio en la DB
     //exportSchema, indica que la estructura de datos se exportara a un archivo para mantener un historial de esquem
     //***se modifica luego de la creacion de la sessionDAo >> adicionado la clase sesiondata
-    entities = [UsuariosData::class, SesionData::class], version = 1, exportSchema = true
+    entities = [UsuariosData::class, SesionData::class], version = 2, exportSchema = true
     // Especifica que la base de datos contiene una tabla representada por la entidad UsuariosData.
     // Si tenemos más tablas en la base de datos, se ponen a continuación separadas por comas.
     // Establece la versión actual de la base de datos, necesaria para el manejo de migraciones y cambios.

@@ -1,30 +1,45 @@
 package com.diegocruz.proyectoandroid.screens
 
 import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,16 +49,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import androidx.room.Room
 import com.diegocruz.proyectoandroid.localdb.Estructura
 import com.diegocruz.proyectoandroid.localdb.AppDB
 import com.diegocruz.proyectoandroid.localdb.UsuarioDao
 import com.diegocruz.proyectoandroid.localdb.UsuariosData
+import com.diegocruz.proyectoandroid.navigation.AppScreens
 import com.google.firebase.firestore.FirebaseFirestore
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,10 +75,19 @@ fun Formulario(navController: NavHostController) {
     var nombre by remember { mutableStateOf("") }
     var apellidos by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
+    //variables para mostrar el calendario
+    var showDatepicker by remember { mutableStateOf(false) }
+    //imagen calendario
+    val datePickerState = rememberDatePickerState()
     var incorporacion by remember { mutableStateOf("") }
     //Maneja textFieldState, manejo avanzado de texto, formularios complejos, devuleve un objeto
     var contrasena = rememberTextFieldState()
     var passVisible by remember { mutableStateOf(false) }
+    //lista de generos para el radiobutton
+    val listaGeneros = listOf("Hombre", "Mujer", "Otro")
+    //variable mutable con el estado del radiobutton
+    val (genero, setGenero) = remember { mutableStateOf(listaGeneros[0]) }
+
 
     //patron para el correo electronico
 
@@ -100,8 +131,11 @@ fun Formulario(navController: NavHostController) {
         }
     ) { innerPadding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(innerPadding),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
             horizontalAlignment = Alignment.CenterHorizontally
+
         ) {
             Spacer(modifier = Modifier.height(20.dp))
             OutlinedTextField(
@@ -164,20 +198,82 @@ fun Formulario(navController: NavHostController) {
 
             OutlinedTextField(
                 value = incorporacion,
-                onValueChange = {
-                    if (it.length < 50) {
-                        incorporacion = it
-                    }
-                },
+                onValueChange = {},
                 label = { Text("Fecha de incorporacion") },
-                modifier = Modifier.width(300.dp)
+                modifier = Modifier
+                    .width(300.dp),
+                readOnly = true,
+                trailingIcon = {
+                    IconButton(onClick = { showDatepicker = !showDatepicker }) {
+                        Icon(
+                            imageVector = Icons.Default.DateRange,
+                            contentDescription = "Fecha de incorporacion"
+                        )
+                    }
+                }
             )
+            if (showDatepicker) {
+                DatePickerDialog(
+                    onDismissRequest = { showDatepicker = false },
+                    confirmButton = {
+                        Button(onClick = {
+                            datePickerState.selectedDateMillis?.let { millis ->
+                                val formato =
+                                    SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+                                incorporacion = formato.format(Date(millis))
+                            }
+                            showDatepicker = false
+                        }) {
+                            Text("Aceptar")
+                        }
+                    },
+                    dismissButton = {
+                        Button(onClick = { showDatepicker = false }) {
+                            Text("Cancelar")
+                        }
+                    }
+                ) {
+                    DatePicker(
+                        state = datePickerState,
+                        showModeToggle = false
+                    )
+                }
+            }//if
+            Spacer(modifier = Modifier.height(20.dp))
+            Row(modifier = Modifier.selectableGroup()) {
+                listaGeneros.forEach { text ->
+                    Row(
+                        Modifier
+                            .height(56.dp)
+                            .selectable(
+                                selected = (text == genero),
+                                onClick = { setGenero(text) },
+                                role = Role.RadioButton
+                            )
+                            .padding(vertical = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically
 
-            Spacer(modifier = Modifier.height(40.dp))
+                    ) {
+                        RadioButton(
+                            selected = (text == genero),
+                            onClick = null // null recommended for accessibility with screen readers
+                        )
+                        Text(
+                            text = text,
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.padding(start = 16.dp, end = 16.dp)
+                        )
+                    }
+                }
+            }
+
+
+            Spacer(modifier = Modifier.height(30.dp))
 
             Button(
                 onClick = {
-                    usuarioem = usuarioD.getUnUser(email) //se obtiene el usuario con el email
+                    usuarioem =
+                        usuarioD.getUnUser(email) //se obtiene el usuario con el email
 
                     //validaciones basicas
                     when {
@@ -229,6 +325,15 @@ fun Formulario(navController: NavHostController) {
                             ).show()
                         }
 
+                        genero.isBlank() -> {
+                            Toast.makeText(
+                                context,
+                                "El genero no puede estar vacio",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+
+
                         usuarioem != null -> {
                             Toast.makeText(
                                 context,
@@ -244,7 +349,8 @@ fun Formulario(navController: NavHostController) {
                                 nombreUsuario = nombre,
                                 apellidosUsuario = apellidos,
                                 incorporacionUsuario = incorporacion,
-                                email = email
+                                email = email,
+                                genero = genero
                             )
                             //esta llamando a la funcion nuevo usuario del objeto usuarioD, recordemos que usuarioD,
                             // tiene las funciones que estan en la interface usuarioDao o el DAO y le pasa el objeto usr con todos los datos
@@ -279,6 +385,8 @@ fun Formulario(navController: NavHostController) {
                                 "Usuario registrado correctamente",
                                 Toast.LENGTH_SHORT
                             ).show()
+
+                            navController.navigate(route = AppScreens.Inicio.route)
                         }
                     }
                 },
@@ -288,20 +396,11 @@ fun Formulario(navController: NavHostController) {
                     contentColor = Color.White
                 )
             ) {
-                Text("Registrar")
-            }
-            Spacer(modifier = Modifier.height(10.dp))
-            Button(onClick = {
-                Toast.makeText(context, "Ir a resultados", Toast.LENGTH_SHORT).show()
-            },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF2196F3),
-                    contentColor = Color.White
-                )
-                ) {
-                Text("Ir a resultados")
+                Text("Registrar Usuario")
             }
         }
     }
+
 }
+
+
