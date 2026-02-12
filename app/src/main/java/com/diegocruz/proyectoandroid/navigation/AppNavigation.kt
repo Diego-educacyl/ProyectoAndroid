@@ -10,6 +10,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.room.Room
 import com.diegocruz.proyectoandroid.localdb.AppDB
 import com.diegocruz.proyectoandroid.localdb.Estructura
+import com.diegocruz.proyectoandroid.screens.Amigos
 import com.diegocruz.proyectoandroid.screens.Formulario
 import com.diegocruz.proyectoandroid.screens.Inicio
 import com.diegocruz.proyectoandroid.screens.Resultados
@@ -48,6 +49,9 @@ fun AppNavigation() {
         }
         composable(route = AppScreens.MiPerfil.route) {
             MiPerfil(navController)
+        }
+        composable(route = AppScreens.Amigos.route) {
+            Amigos(navController)
         }
     }
 }

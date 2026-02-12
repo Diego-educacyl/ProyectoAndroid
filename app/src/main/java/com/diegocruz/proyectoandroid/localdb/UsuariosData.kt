@@ -73,3 +73,24 @@ data class SesionData(
     @ColumnInfo(name = Estructura.Sesion.FECHA_INICIO)
     val fechaInicio: String
 )
+
+@Entity(
+    tableName = Estructura.Amistad.TABLE_NAME,
+        foreignKeys = [ForeignKey(
+        entity = UsuariosData::class,
+        parentColumns = [Estructura.Usuario.IDUSUARIO],
+        childColumns = [Estructura.Amistad.IDUSUARIO1],
+            onDelete = ForeignKey.CASCADE
+        )]
+)
+
+data class AmistadData(
+
+    @ColumnInfo(name = Estructura.Amistad.IDUSUARIO1)
+    val idUsuario1: Int,
+    @ColumnInfo(name = Estructura.Amistad.IDUSUARIO2)
+    val idUsuario2: Int,
+    @PrimaryKey
+    @ColumnInfo(name = Estructura.Amistad.IDAMISTAD)
+    val idAmistad: Int = "$idUsuario1$idUsuario2".toInt()
+)

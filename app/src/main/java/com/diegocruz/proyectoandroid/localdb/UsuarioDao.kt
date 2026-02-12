@@ -38,5 +38,6 @@ interface UsuarioDao {
     @Update
     fun actualizarUsuario(usuarioData: UsuariosData)
 
-
+    @Query("SELECT * FROM ${Estructura.Usuario.TABLE_NAME} WHERE ${Estructura.Usuario.IDUSUARIO} != :idSesionActual")
+    fun getListaUsuariosMY(idSesionActual: Int): List<UsuariosData>
 }

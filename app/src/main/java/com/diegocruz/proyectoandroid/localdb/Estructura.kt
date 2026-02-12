@@ -34,4 +34,11 @@ class Estructura {
         const val IDUSUARIO = "idUsuario"
         const val FECHA_INICIO = "fechaInicio"
     }
+
+    object Amistad {
+        const val TABLE_NAME = "AMISTADES"
+        const val IDAMISTAD = "idAmistad"
+        const val IDUSUARIO1 = "idUsuario1"
+        const val IDUSUARIO2 = "idUsuario2"
+    }
 }
