@@ -48,7 +48,10 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.firebase.firestore)
     implementation("com.google.firebase:firebase-firestore:26.0.2")
+   // implementation(libs.firebase.auth.ktx)
 
+    implementation(platform("com.google.firebase:firebase-bom:34.6.0"))
+    implementation("com.google.firebase:firebase-auth")
     //ksp
     ksp(libs.androidx.room.compiler)
     implementation(libs.androidx.room.ktx)

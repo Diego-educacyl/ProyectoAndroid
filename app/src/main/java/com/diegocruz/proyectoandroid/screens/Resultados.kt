@@ -38,7 +38,7 @@ fun Resultados(navController: NavHostController) {
     val context = LocalContext.current
 
     val db = Room.databaseBuilder(context, AppDB::class.java, Estructura.DB.NAME)
-        .allowMainThreadQueries().build()
+    .build()
 
     var listaUsuarios = mutableListOf<UsuariosData>()
     listaUsuarios = db.usuarioDao().getListaUsuarios().toMutableList()
@@ -92,14 +92,11 @@ fun Resultados(navController: NavHostController) {
                     .fillMaxSize()
             ) {
 
-                //muestra los items indexados de la lista de usuarios
                 itemsIndexed(listaUsuarios) { index, usuario ->
-                    //el indice y luego el usuario en cada fila
                     Row(modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 5.dp)) {
-                        //muestra el valor del idUsuario, almacenado en el primer usuario de la lista
-                        //asi mismo realizara con todos los atributos del usuario
+
                         Text(
                             text = usuario.idUsuario.toString(),
                             modifier = Modifier.weight(0.5f),
@@ -111,17 +108,17 @@ fun Resultados(navController: NavHostController) {
                             textAlign = TextAlign.Center
                         )
                         Text(
-                            text = "${usuario.apellidosUsuario}",
+                            text = usuario.apellidosUsuario,
                             modifier = Modifier.weight(1.5f),
                             textAlign = TextAlign.Center
                         )
                         Text(
-                            text = "${usuario.email}",
+                            text = usuario.email,
                             modifier = Modifier.weight(2.5f),
                             textAlign = TextAlign.Center
                         )
                         Text(
-                            text = "${usuario.incorporacionUsuario}",
+                            text = usuario.incorporacionUsuario,
                             modifier = Modifier.weight(2f),
                             textAlign = TextAlign.Center
                         )

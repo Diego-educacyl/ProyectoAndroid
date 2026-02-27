@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -26,7 +25,6 @@ import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
@@ -41,7 +39,6 @@ import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
@@ -67,7 +64,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.room.Room
 import com.diegocruz.proyectoandroid.localdb.AppDB
 import com.diegocruz.proyectoandroid.localdb.Estructura
-import com.diegocruz.proyectoandroid.localdb.SesionDao
 import com.diegocruz.proyectoandroid.localdb.UsuariosData
 import com.diegocruz.proyectoandroid.navigation.AppScreens
 import java.text.SimpleDateFormat
@@ -82,8 +78,6 @@ fun MiPerfil(navController: NavHostController) {
 
     val db = remember {
         Room.databaseBuilder(context, AppDB::class.java, Estructura.DB.NAME)
-            .allowMainThreadQueries()
-            .fallbackToDestructiveMigration()
             .build()
     }
 
@@ -101,17 +95,12 @@ fun MiPerfil(navController: NavHostController) {
     var nombre by remember { mutableStateOf(usuarioActual?.nombreUsuario ?: "") }
     var apellidos by remember { mutableStateOf(usuarioActual?.apellidosUsuario ?: "") }
     var email by remember { mutableStateOf(usuarioActual?.email ?: "") }
-    //variables para mostrar el calendario
     var showDatepicker by remember { mutableStateOf(false) }
-    //imagen calendario
     val datePickerState = rememberDatePickerState()
     var incorporacion by remember { mutableStateOf(usuarioActual?.incorporacionUsuario ?: "") }
-    //Maneja textFieldState, manejo avanzado de texto, formularios complejos, devuleve un objeto
-    var contrasena = rememberTextFieldState()
+    val contrasena = rememberTextFieldState()
     var passVisible by remember { mutableStateOf(false) }
-    //lista de generos para el radiobutton
     val listaGeneros = listOf("Hombre", "Mujer", "Otro")
-    //variable mutable con el estado del radiobutton
     val (genero, setGenero) = remember { mutableStateOf(listaGeneros[0]) }
     val emailRegex = Regex("[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}")
     var botonAmistades by remember { mutableStateOf(false) }
@@ -141,7 +130,7 @@ fun MiPerfil(navController: NavHostController) {
         Column(modifier = Modifier.padding(innerPadding)) {
             Row(
                 modifier = Modifier
-                    .padding(15.dp, end = 15.dp, bottom = 5.dp, top = 15.dp, )
+                    .padding(15.dp, end = 15.dp, bottom = 5.dp, top = 15.dp )
                     .clickable {
 
                         botonAmistades = !botonAmistades
@@ -351,7 +340,7 @@ fun MiPerfil(navController: NavHostController) {
                                         showModeToggle = false
                                     )
                                 }
-                            }//if
+                            }
                             Spacer(modifier = Modifier.height(20.dp))
                             Row(modifier = Modifier.selectableGroup()) {
                                 listaGeneros.forEach { text ->
@@ -390,26 +379,18 @@ fun MiPerfil(navController: NavHostController) {
                                     ).show()
                                 } else {
                                     val usr = UsuariosData(
-                                        idUsuario = usuarioActual!!.idUsuario,
-                                        nombreUsuario = if (nombre.isBlank()) {
+                                        idUsuario = usuarioActual.idUsuario,
+                                        nombreUsuario = nombre.ifBlank {
                                             usuarioActual.nombreUsuario
-                                        } else {
-                                            nombre
                                         },
-                                        apellidosUsuario = if (apellidos.isBlank()) {
+                                        apellidosUsuario = apellidos.ifBlank {
                                             usuarioActual.apellidosUsuario
-                                        } else {
-                                            apellidos
                                         },
-                                        incorporacionUsuario = if (incorporacion.isBlank()) {
+                                        incorporacionUsuario = incorporacion.ifBlank {
                                             usuarioActual.incorporacionUsuario
-                                        } else {
-                                            incorporacion
                                         },
-                                        email = if (email.isBlank()) {
+                                        email = email.ifBlank {
                                             usuarioActual.email
-                                        } else {
-                                            email
                                         },
                                         genero = genero
                                     )
@@ -430,7 +411,7 @@ fun MiPerfil(navController: NavHostController) {
                         }
                     }
                 }
-            }//if
+            }
 
         }
     }

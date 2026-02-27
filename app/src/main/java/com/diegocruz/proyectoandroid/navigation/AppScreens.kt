@@ -6,7 +6,6 @@ sealed class AppScreens (val route: String){
     object Formulario: AppScreens("formulario")
     object Resultados: AppScreens("resultados")
     object MiPerfil: AppScreens("miPerfil")
-
     object Amigos: AppScreens("amigos")
 
 }

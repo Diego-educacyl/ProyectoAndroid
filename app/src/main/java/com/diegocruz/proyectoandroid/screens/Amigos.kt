@@ -55,24 +55,20 @@ fun Amigos(navController: NavController) {
 
     val context = LocalContext.current
     val dbl = Room.databaseBuilder(context, AppDB::class.java, Estructura.DB.NAME)
-        .allowMainThreadQueries().build()
+        .build()
 
-    // Id del usuario de la sesión actual.
     var idSesionActual by remember {
         mutableIntStateOf(dbl.sesionDao().getEstadoSesion()?.idUsuario ?: 0)
     }
 
-    // Listado de usuarios menos el de la sesión actual.
-    var listaUsuarios = dbl.usuarioDao().getListaUsuariosMY(idSesionActual).toMutableList()
+    val listaUsuarios = dbl.usuarioDao().getListaUsuariosMY(idSesionActual).toMutableList()
 
-    // Para almacenar los favoritos del usuario.
     var favoritos by remember { mutableStateOf(mutableMapOf<Int, Boolean>()) }
     LaunchedEffect(Unit) {
         val listaAmistades = dbl.amistadDao().getAmistadUsuario(idSesionActual)
         favoritos = listaAmistades.associate { it.idUsuario2 to true }.toMutableMap()
     }
 
-    //Barra superior.
     Scaffold(
         topBar = {
             TopAppBar(
@@ -99,7 +95,6 @@ fun Amigos(navController: NavController) {
         }
     ) { innerPadding ->
 
-        // Acceso a los usuarios para mostrar la información, presentandolo con distintos elementos componibles y formatos.
         LazyColumn(modifier = Modifier.padding(innerPadding)) {
             itemsIndexed(listaUsuarios) { index, user ->
                 val isFavorito = favoritos[user.idUsuario] ?: false
@@ -161,7 +156,6 @@ fun Amigos(navController: NavController) {
                         )
                     }
 
-                    // Icono favorito.
                     IconButton(
                         onClick = {
                             val nuevoEstado = !isFavorito
@@ -185,7 +179,6 @@ fun Amigos(navController: NavController) {
                     }
                 }
 
-                // Barra horizontal.
                 HorizontalDivider(
                     modifier = Modifier.padding(horizontal = 16.dp),
                     thickness = DividerDefaults.Thickness,

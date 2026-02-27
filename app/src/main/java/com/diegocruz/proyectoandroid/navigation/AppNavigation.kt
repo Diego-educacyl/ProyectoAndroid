@@ -17,21 +17,17 @@ import com.diegocruz.proyectoandroid.screens.Resultados
 import com.diegocruz.proyectoandroid.screens.MiPerfil
 @Composable
 fun AppNavigation() {
-    //PARA QUE GUARDE LA SESION INICIADA Y NO TENGA QUE HACE LOGIN CADA VEZ QUE SE INICIA LA APLICACION *
-    // *se obtiene el contexto
+
     val context = LocalContext.current
-    //se crea una instancia de la bdl
+
     val dbl = Room.databaseBuilder(context, AppDB::class.java, Estructura.DB.NAME)
         .allowMainThreadQueries().build()
-    //se crea una constante  estadoSesion que obtiene el estado de la sesion de la base de datos
+
     val estadoSesion = dbl.sesionDao().getEstadoSesion()
 
-
-
     val navController = rememberNavController()
-    // se cambia el startDestination segun si hay una sesion iniciada o no
 
-    NavHost(navController = navController, startDestination = if (estadoSesion != null) AppScreens.Formulario.route else AppScreens.Inicio.route) {
+    NavHost(navController = navController, startDestination = if (estadoSesion != null) AppScreens.MiPerfil.route else AppScreens.Inicio.route) {
         composable(route = AppScreens.Inicio.route) {
             Inicio(navController)
         }
