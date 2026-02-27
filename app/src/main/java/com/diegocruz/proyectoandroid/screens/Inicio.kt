@@ -22,33 +22,20 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
-import androidx.room.Room
-import com.diegocruz.proyectoandroid.localdb.AppDB
-import com.diegocruz.proyectoandroid.localdb.Estructura
-import com.diegocruz.proyectoandroid.localdb.SesionData
-import com.diegocruz.proyectoandroid.localdb.UsuariosData
 import com.diegocruz.proyectoandroid.navigation.AppScreens
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.auth
-import com.google.firebase.firestore.firestore
-import java.text.SimpleDateFormat
-import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Inicio(navController: NavHostController) {
-    val dbFirebase = Firebase.firestore
+
     var email by remember { mutableStateOf("") }
     val contrasena = rememberTextFieldState()
     var passVisible by remember { mutableStateOf(false) }
     val context = LocalContext.current
-
-    val dbl = remember {
-        Room.databaseBuilder(context, AppDB::class.java, Estructura.DB.NAME)
-            .allowMainThreadQueries() .build()
-    }
 
     lateinit var auth: FirebaseAuth
     auth = Firebase.auth

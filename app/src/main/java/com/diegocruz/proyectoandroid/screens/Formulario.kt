@@ -1,5 +1,6 @@
 package com.diegocruz.proyectoandroid.screens
 
+import android.util.Log
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -56,11 +57,6 @@ fun Formulario(navController: NavHostController) {
     val emailRegex = Regex("[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}")
     val context = LocalContext.current
 
-    val db = Room.databaseBuilder(context, AppDB::class.java, Estructura.DB.NAME)
-        .allowMainThreadQueries().build()
-
-    val usuarioD: UsuarioDao = db.usuarioDao()
-    var usuarioem: UsuariosData?
     val dbfire = FirebaseFirestore.getInstance()
 
     lateinit var auth: FirebaseAuth
@@ -198,7 +194,6 @@ fun Formulario(navController: NavHostController) {
 
             Button(
                 onClick = {
-                    usuarioem = usuarioD.getUnUser(email)
                     when {
                         nombre.isBlank() -> Toast.makeText(
                             context,
@@ -242,27 +237,11 @@ fun Formulario(navController: NavHostController) {
                             Toast.LENGTH_SHORT
                         ).show()
 
-                        usuarioem != null -> Toast.makeText(
-                            context,
-                            "El email ya esta registrado",
-                            Toast.LENGTH_SHORT
-                        ).show()
-
                         else -> {
                             auth.createUserWithEmailAndPassword(email, contrasena.text.toString())
                                 .addOnCompleteListener { task ->
                                     if (task.isSuccessful) {
-                                        //val uid = auth.currentUser?.uid ?: return@addOnCompleteListener
-
-                                        val usr = UsuariosData(
-                                            nombreUsuario = nombre,
-                                            apellidosUsuario = apellidos,
-                                            incorporacionUsuario = incorporacion,
-                                            email = email,
-                                            genero = genero
-                                        )
-                                        usuarioD.nuevoUsuario(usr)
-
+                                        val uid = auth.currentUser?.uid ?: return@addOnCompleteListener
                                         val data = mapOf(
                                             "nombre" to nombre,
                                             "apellidos" to apellidos,
@@ -270,49 +249,47 @@ fun Formulario(navController: NavHostController) {
                                             "email" to email,
                                             "password" to contrasena.text.toString()
                                         )
-                                        dbfire.collection("usuarios").document(email)
+                                        dbfire.collection("usuarios").document(uid)
                                             .set(data)
-                                            .addOnSuccessListener { println("datos guardados correctamente") }
-                                            .addOnFailureListener { println("error al guardar los datos ") }
-
+                                            .addOnSuccessListener {
+                                                Toast.makeText(
+                                                    context,
+                                                    "Usuario registrado correctamente",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                                navController.navigate(route = AppScreens.Resultados.route)
+                                            }
+                                            .addOnFailureListener { e ->
+                                                Toast.makeText(
+                                                    context,
+                                                    "Error de Firestore: ${e.message}",
+                                                    Toast.LENGTH_SHORT
+                                                ).show()
+                                            }
+                                    } else {
+                                        Log.e(
+                                            "Registro",
+                                            "Firebase error: ${task.exception?.message}"
+                                        )
                                         Toast.makeText(
                                             context,
-                                            "Usuario registrado correctamente",
-                                            Toast.LENGTH_SHORT
+                                            "Error Firebase: ${task.exception?.message}",
+                                            Toast.LENGTH_LONG
                                         ).show()
-                                        navController.navigate(route = AppScreens.Inicio.route)
+
                                     }
                                 }
-                                .addOnFailureListener { e ->
-                                    Toast.makeText(
-                                        context,
-                                        "Error de Firestore: ${e.message}",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-
-
-                        //else {
-
-//                            Log.e("Registro", "Firebase error: ${task.exception?.message}")
-//                            Toast.makeText(
-//                                context,
-//                                "Error Firebase: ${task.exception?.message}",
-//                                Toast.LENGTH_LONG
-//                            ).show()
-
-                        //}
+                        }
                     }
-                }
-        },
-        modifier = Modifier.fillMaxWidth(),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = Color(0xFF2196F3),
-            contentColor = Color.White
-        )
-        ) {
-        Text("Registrar Usuario")
+                },
+                modifier = Modifier.fillMaxWidth(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF2196F3),
+                    contentColor = Color.White
+                )
+            ) {
+                Text("Registrar Usuario")
+            }
+        }
     }
-    }
-}
 }
